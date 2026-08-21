@@ -1,0 +1,164 @@
+{
+  "name": "Get Customer API",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "customer",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "67bdeb78-d39e-4b2c-88b1-606e6eb025a7",
+      "name": "Get Customer",
+      "webhookId": "7d3467c6-c0a2-4697-a47a-000b32505938"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM customers WHERE customer_id = {{$json.query.customer_id}};",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "b1a506c6-15d3-4ddd-9fa5-ee8c537b563a",
+      "name": "Find Customer",
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "hFb7zHCHAeIaoN7t",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "181b4a5a-874c-4851-a740-5c2a564ce675",
+              "leftValue": "={{ $json.customer_id }}",
+              "rightValue": "1",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        0
+      ],
+      "id": "97f63a61-b9d4-4b51-86ba-b89e059f59da",
+      "name": "Customer Exists"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        880,
+        -16
+      ],
+      "id": "add55dab-f5bf-48dc-b0c6-1aa570a8fe68",
+      "name": "Respond - Customer Found"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"message\": \"Customer not found\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        896,
+        176
+      ],
+      "id": "16b80cdd-7c80-4fc8-a899-333a7a14db24",
+      "name": "Customer Not Found"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get Customer": {
+      "main": [
+        [
+          {
+            "node": "Find Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Customer": {
+      "main": [
+        [
+          {
+            "node": "Customer Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer Exists": {
+      "main": [
+        [
+          {
+            "node": "Respond - Customer Found",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Customer Not Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7e122240-f2e9-4124-945a-00356d6bd9e6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2ca80fbed9e0f0fdf88387e69c21d6f18c2136b7b2fc4fbe341d48cd296564e0"
+  },
+  "nodeGroups": [],
+  "id": "8BapSLAUF2YSg8D9",
+  "tags": []
+}

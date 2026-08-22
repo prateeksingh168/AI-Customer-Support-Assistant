@@ -1,18 +1,17 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-router = APIRouter()
+router = APIRouter(prefix="/escalate", tags=["Human Support Escalation"])
 
-# Dummy storage - baad me database se replace karenge
 fake_escalations_db = []
 next_escalation_id = 1
 
 class EscalationRequest(BaseModel):
     customer_name: str
     query: str
-    reason: str  # e.g. "AI could not resolve", "Customer requested human"
+    reason: str
 
-@router.post("/escalate")
+@router.post("/", summary="Escalate query to human support")
 def escalate_to_human(escalation: EscalationRequest):
     global next_escalation_id
 
@@ -28,3 +27,10 @@ def escalate_to_human(escalation: EscalationRequest):
     next_escalation_id += 1
 
     return new_escalation
+
+@router.get("/{escalation_id}", summary="Get escalation by ID")
+def get_escalation(escalation_id: int):
+    for escalation in fake_escalations_db:
+        if escalation["escalation_id"] == escalation_id:
+            return escalation
+    raise HTTPException(status_code=404, detail="Escalation not found")

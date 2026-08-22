@@ -6,7 +6,7 @@ class Order(BaseModel):
     order_id: int
     customer_name: str
     product_name: str
-    status: str  # e.g. "Processing", "Shipped", "Delivered"
+    status: str
 
 # Complaint create karte waqt customer se jo data aayega
 class ComplaintCreate(BaseModel):
@@ -20,7 +20,7 @@ class Complaint(BaseModel):
     customer_name: str
     order_id: Optional[int] = None
     issue_description: str
-    status: str  # e.g. "Open", "In Progress", "Resolved"
+    status: str
 
 # Product ka data structure
 class Product(BaseModel):
@@ -28,3 +28,7 @@ class Product(BaseModel):
     name: str
     price: float
     stock: int
+
+# Complaint/ticket status update karne ke liye
+class StatusUpdate(BaseModel):
+    status: str

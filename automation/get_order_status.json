@@ -1,0 +1,165 @@
+{
+  "name": "Get Order Status",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "order/status",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a27b6d8d-765f-4b56-9cce-791b5401cad9",
+      "name": "Webhook",
+      "webhookId": "e5b0182d-7c25-4c54-9dea-75477811e843"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n    o.order_id,\n    o.customer_id,\n    o.product_id,\n    o.quantity,\n    o.total_amount,\n    o.status,\n    o.ordered_at\nFROM orders o\nWHERE o.order_id = $1;",
+        "options": {
+          "queryReplacement": "={{ $json.query.order_id }}"
+        }
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "d281911b-c74c-4fed-91b2-e2b3330d4437",
+      "name": "Execute a SQL query",
+      "alwaysOutputData": true,
+      "credentials": {
+        "mySql": {
+          "id": "hFb7zHCHAeIaoN7t",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "290b0e77-0fcb-40b9-ba77-83bb40ca4126",
+              "leftValue": "={{ $json.order_id !== undefined }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "96511c29-a928-4362-903c-64992a913c84",
+      "name": "Order Exists"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "338143dc-aa8e-4819-8ed8-3f1c228a4ac3",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"message\": \"Order not found\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        96
+      ],
+      "id": "cb26cae5-e7d2-4c21-a8d5-f190bfe3d8f4",
+      "name": "Respond to Webhook1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Order Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Order Exists": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "62f87bae-f780-4d5f-b4fe-69ef810ffe52",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2ca80fbed9e0f0fdf88387e69c21d6f18c2136b7b2fc4fbe341d48cd296564e0"
+  },
+  "nodeGroups": [],
+  "id": "j78yqrlX57YdJKyR",
+  "tags": []
+}

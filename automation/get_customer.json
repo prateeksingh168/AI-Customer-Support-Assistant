@@ -20,8 +20,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT * FROM customers WHERE customer_id = {{$json.query.customer_id}};",
-        "options": {}
+        "query": "SELECT * FROM customers WHERE customer_id = $1",
+        "options": {
+          "queryReplacement": "={{ $json.query.customer_id }}"
+        }
       },
       "type": "n8n-nodes-base.mySql",
       "typeVersion": 2.5,
@@ -51,12 +53,12 @@
           "conditions": [
             {
               "id": "181b4a5a-874c-4851-a740-5c2a564ce675",
-              "leftValue": "={{ $json.customer_id }}",
+              "leftValue": "={{ $json.customer_id !== undefined }}",
               "rightValue": "1",
               "operator": {
-                "type": "string",
-                "operation": "equals",
-                "name": "filter.operator.equals"
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
               }
             }
           ],
@@ -151,9 +153,10 @@
   "active": true,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
+    "binaryMode": "separate",
+    "availableInMCP": false
   },
-  "versionId": "7e122240-f2e9-4124-945a-00356d6bd9e6",
+  "versionId": "9218826c-e61d-4231-b2cf-cac879dbdd27",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "2ca80fbed9e0f0fdf88387e69c21d6f18c2136b7b2fc4fbe341d48cd296564e0"

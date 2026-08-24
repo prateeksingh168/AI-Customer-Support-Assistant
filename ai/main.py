@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional
 from agent import run_agent, clear_session
@@ -31,6 +32,14 @@ app = FastAPI(
     title="AI Customer Support Assistant (Phase 2)",
     description="Full AI support agent with intent detection, tools, and RAG",
     version="2.0.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # ============================================================

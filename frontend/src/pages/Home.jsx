@@ -57,16 +57,57 @@ function Home() {
         }
     };
 
-    const handleSend = () => {
+    const handleSend = async () => {
         if (!input.trim()) return;
 
-        const userMsg = { sender: "user", text: input };
-        const reply = getBotResponse(input);
+        const message = input.trim();
 
-        detectSentiment(input);
+        setMessages((prev) => [
+            ...prev,
+            { sender: "user", text: message },
+            { sender: "ai", text: "Let me check that for you! 🔍" },
+        ]);
 
-        setMessages((prev) => [...prev, userMsg, { sender: "ai", text: reply }]);
         setInput("");
+        detectSentiment(message);
+
+        try {
+            const response = await fetch("http://127.0.0.1:8001/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    message: message,
+                }),
+            });
+
+            if (!response.ok) {
+                throw new Error("AI service unavailable");
+            }
+
+            const data = await response.json();
+
+            setMessages((prev) => {
+                const updated = [...prev];
+                updated[updated.length - 1] = {
+                    sender: "ai",
+                    text: data.response || "Sorry, I could not generate a response.",
+                };
+                return updated;
+            });
+        } catch (error) {
+            console.error("AI API Error:", error);
+
+            setMessages((prev) => {
+                const updated = [...prev];
+                updated[updated.length - 1] = {
+                    sender: "ai",
+                    text: "Sorry, AI service is temporarily unavailable. Please try again.",
+                };
+                return updated;
+            });
+        }
     };
 
     const quickActions = ["📦 Track Order", "📝 Complaint", "🧑‍💼 Talk to Human"];
